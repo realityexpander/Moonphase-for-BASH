@@ -1343,9 +1343,66 @@
     return parts.join(" ");
   }
 
+  function parseQueryParams(urlStr) {
+    var out = {};
+    if (!urlStr || typeof urlStr !== "string") return out;
+    var qIdx = urlStr.indexOf("?");
+    if (qIdx < 0) return out;
+    var qs = urlStr.slice(qIdx + 1);
+    var hashIdx = qs.indexOf("#");
+    if (hashIdx >= 0) qs = qs.slice(0, hashIdx);
+    var pairs = qs.split("&");
+    for (var i = 0; i < pairs.length; i++) {
+      if (!pairs[i]) continue;
+      var eq = pairs[i].indexOf("=");
+      var k = eq >= 0 ? pairs[i].slice(0, eq) : pairs[i];
+      var v = eq >= 0 ? pairs[i].slice(eq + 1) : "";
+      try { k = decodeURIComponent(k.replace(/\+/g, " ")); } catch (e) {}
+      try { v = decodeURIComponent(v.replace(/\+/g, " ")); } catch (e) {}
+      out[k.toLowerCase()] = v;
+    }
+    return out;
+  }
+
+  function runFromUrl(urlStr, fallbackLevel, fallbackLat, fallbackLon, fallbackOpts) {
+    var q = parseQueryParams(urlStr);
+    var level = q.level || q.format || fallbackLevel || "intermediate";
+
+    var ts = Date.now();
+    if (q.d !== undefined && q.d !== "" && !isNaN(Number(q.d))) {
+      var dNum = Number(q.d);
+      ts = dNum > 1e12 ? dNum : dNum * 1000;
+    }
+
+    var lat = fallbackLat;
+    var lon = fallbackLon;
+    if (q.lat !== undefined && q.lat !== "" && !isNaN(parseFloat(q.lat))) {
+      lat = Math.max(-90, Math.min(90, parseFloat(q.lat)));
+    }
+    if (q.lon !== undefined && q.lon !== "" && !isNaN(parseFloat(q.lon))) {
+      lon = Math.max(-180, Math.min(180, parseFloat(q.lon)));
+    }
+
+    var opts = {};
+    if (fallbackOpts) {
+      if (fallbackOpts.showAge !== undefined) opts.showAge = fallbackOpts.showAge;
+      if (fallbackOpts.showNext !== undefined) opts.showNext = fallbackOpts.showNext;
+      if (fallbackOpts.showSuper !== undefined) opts.showSuper = fallbackOpts.showSuper;
+      if (fallbackOpts.showAnomaly !== undefined) opts.showAnomaly = fallbackOpts.showAnomaly;
+    }
+    if (q.age !== undefined) opts.showAge = (q.age !== "0" && q.age !== "false");
+    if (q.next !== undefined) opts.showNext = (q.next !== "0" && q.next !== "false");
+    if (q.super !== undefined) opts.showSuper = (q.super !== "0" && q.super !== "false");
+    if (q.anomaly !== undefined) opts.showAnomaly = (q.anomaly !== "0" && q.anomaly !== "false");
+
+    return formatMoonPrompt(level, ts, lat, lon, opts);
+  }
+
   root.MoonEngine = {
     getMoonData: getMoonData,
-    formatMoonPrompt: formatMoonPrompt
+    formatMoonPrompt: formatMoonPrompt,
+    parseQueryParams: parseQueryParams,
+    runFromUrl: runFromUrl
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 // === MOON_ENGINE_END ===
@@ -1545,47 +1602,52 @@
         var sedFilter = "  | sed -n '/" + "MOON_ENGINE_" + "START/,/" + "MOON_ENGINE_" + "END/p' \\\n";
 
         if (tab === "basic") {
+          var basicUrl = PAGE_URL + "?level=basic";
           return {
             desc: "Level 1 (Basic) — Moon phase icon only",
             preview: MoonEngine.formatMoonPrompt("basic", state.dateMs, state.lat, state.lon),
             code:
 '# Level 1 — Basic (Icon only) on macOS\n' +
-'curl -s "' + PAGE_URL + '" \\\n' +
+'URL="' + basicUrl + '"\n' +
+'curl -s "$URL" \\\n' +
 sedFilter +
-'  | { cat; echo \'MoonEngine.formatMoonPrompt("basic");\'; } \\\n' +
+'  | { cat; echo "MoonEngine.runFromUrl(\'$URL\');"; } \\\n' +
 '  | osascript -l JavaScript'
           };
         }
 
         if (tab === "intermediate") {
+          var intUrl = PAGE_URL + "?level=intermediate";
           return {
             desc: "Level 2 (Intermediate) — Icon + illumination % (PowerLevel9k drop-in)",
             preview: MoonEngine.formatMoonPrompt("intermediate", state.dateMs, state.lat, state.lon),
             code:
 '# Level 2 — Intermediate (Icon + Illumination %) on macOS\n' +
-'curl -s "' + PAGE_URL + '" \\\n' +
+'URL="' + intUrl + '"\n' +
+'curl -s "$URL" \\\n' +
 sedFilter +
-'  | { cat; echo \'MoonEngine.formatMoonPrompt("intermediate");\'; } \\\n' +
+'  | { cat; echo "MoonEngine.runFromUrl(\'$URL\');"; } \\\n' +
 '  | osascript -l JavaScript'
           };
         }
 
         if (tab === "advanced") {
+          var advUrl = PAGE_URL + "?lat=" + latStr + "&lon=" + lonStr + "&level=advanced";
           return {
             desc: "Level 3 (Advanced) — Icon + % + Moonrise/Set + Age + Next Event + Anomaly Warning",
             preview: MoonEngine.formatMoonPrompt("advanced", state.dateMs, state.lat, state.lon),
             code:
-'# Level 3 — Advanced (Icon + % + Rise/Set + Age + Next Event + Risk) on macOS\n' +
-'MOON_LAT=' + latStr + ' MOON_LON=' + lonStr + '\n' +
-'curl -s "' + PAGE_URL + '" \\\n' +
+'# Level 3 — Advanced (lat & lon passed directly in the curl URL) on macOS\n' +
+'URL="' + advUrl + '"\n' +
+'curl -s "$URL" \\\n' +
 sedFilter +
-'  | { cat; echo "MoonEngine.formatMoonPrompt(\'advanced\', Date.now(), $MOON_LAT, $MOON_LON);"; } \\\n' +
+'  | { cat; echo "MoonEngine.runFromUrl(\'$URL\');"; } \\\n' +
 '  | osascript -l JavaScript'
           };
         }
 
         return {
-          desc: "Live JSON payload returned by MoonEngine.getMoonData()",
+          desc: "Live JSON payload returned by MoonEngine.getMoonData() (use ?lat=" + latStr + "&lon=" + lonStr + "&level=json)",
           preview: data.Emoji + " " + data.IlluminationPct + "% (" + data.Phase + ")",
           code: JSON.stringify(data, null, 2)
         };

@@ -2,9 +2,8 @@
 # =============================================================================
 # Moonphase for BASH — Level 1: BASIC (Moon Phase Icon Only)
 # =============================================================================
-# Fetches the zero-API lunar engine from index.html hosted on GitHub Pages,
-# caches it locally for offline reliability, and runs it via macOS built-in
-# `osascript -l JavaScript` (with automatic `node` fallback on Linux).
+# Supports optional URL query params in MOON_URL (?d=..., ?lat=..., ?lon=...)
+# and CLI flags: --lat <deg> --lon <deg> --date <unix_ts> --url <url> --json
 #
 # Output example: 🌕
 # =============================================================================
@@ -14,7 +13,19 @@ set -euo pipefail
 MOON_URL="${MOON_URL:-https://realityexpander.github.io/Moonphase-for-BASH/index.html}"
 MOON_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}"
 MOON_ENGINE_CACHE="${MOON_CACHE_DIR}/moonphase_engine.js"
-MOON_ENGINE_TTL="${MOON_ENGINE_TTL:-86400}" # Re-fetch index.html every 24h
+MOON_ENGINE_TTL="${MOON_ENGINE_TTL:-86400}"
+
+CLI_LAT="" CLI_LON="" CLI_DATE="" CLI_LEVEL=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --lat)   CLI_LAT="$2"; shift 2 ;;
+    --lon)   CLI_LON="$2"; shift 2 ;;
+    -d|--date) CLI_DATE="$2"; shift 2 ;;
+    --url)   MOON_URL="$2"; shift 2 ;;
+    --json)  CLI_LEVEL="json"; shift ;;
+    *) shift ;;
+  esac
+done
 
 _moon_ensure_engine() {
   mkdir -p "$MOON_CACHE_DIR"
@@ -22,9 +33,9 @@ _moon_ensure_engine() {
   now=$(date +%s)
   if [[ -s "$MOON_ENGINE_CACHE" && "${MOON_FORCE_REFRESH:-0}" != "1" ]]; then
     if stat -f %m "$MOON_ENGINE_CACHE" >/dev/null 2>&1; then
-      mtime=$(stat -f %m "$MOON_ENGINE_CACHE") # macOS BSD stat
+      mtime=$(stat -f %m "$MOON_ENGINE_CACHE")
     else
-      mtime=$(stat -c %Y "$MOON_ENGINE_CACHE") # GNU stat
+      mtime=$(stat -c %Y "$MOON_ENGINE_CACHE")
     fi
     age=$((now - mtime))
     if (( age < MOON_ENGINE_TTL )); then
@@ -32,8 +43,11 @@ _moon_ensure_engine() {
     fi
   fi
 
+  local fetch_url="$MOON_URL"
+  [[ "$fetch_url" == file://* ]] && fetch_url="${fetch_url%%\?*}"
+
   local tmp="${MOON_ENGINE_CACHE}.tmp.$$"
-  if curl -fsSL --max-time 3 "$MOON_URL" 2>/dev/null \
+  if curl -fsSL --max-time 3 "$fetch_url" 2>/dev/null \
       | sed -n '/MOON_ENGINE_START/,/MOON_ENGINE_END/p' > "$tmp" && [[ -s "$tmp" ]]; then
     mv "$tmp" "$MOON_ENGINE_CACHE"
   else
@@ -55,4 +69,13 @@ _moon_run_js() {
 
 _moon_ensure_engine
 [[ -s "$MOON_ENGINE_CACHE" ]] || { echo "🌑"; exit 0; }
-_moon_run_js 'MoonEngine.formatMoonPrompt("basic")'
+
+EFFECTIVE_URL="$MOON_URL"
+SEP="?"; [[ "$EFFECTIVE_URL" == *"?"* ]] && SEP="&"
+[[ -n "$CLI_LAT" ]]   && { EFFECTIVE_URL="${EFFECTIVE_URL}${SEP}lat=${CLI_LAT}"; SEP="&"; }
+[[ -n "$CLI_LON" ]]   && { EFFECTIVE_URL="${EFFECTIVE_URL}${SEP}lon=${CLI_LON}"; SEP="&"; }
+[[ -n "$CLI_DATE" ]]  && { EFFECTIVE_URL="${EFFECTIVE_URL}${SEP}d=${CLI_DATE}"; SEP="&"; }
+[[ -n "$CLI_LEVEL" ]] && { EFFECTIVE_URL="${EFFECTIVE_URL}${SEP}level=${CLI_LEVEL}"; SEP="&"; }
+
+SAFE_URL="${EFFECTIVE_URL//\'/\\\'}"
+_moon_run_js "MoonEngine.runFromUrl('${SAFE_URL}', 'basic', ${MOON_LAT:-null}, ${MOON_LON:-null})"

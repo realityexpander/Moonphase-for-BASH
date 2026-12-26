@@ -43,31 +43,35 @@ A **zero-API, single-file `index.html` lunar phase calculator & dashboard** host
 
 ## ⚡ Quick Start (`curl` One-Liners)
 
-Test directly in macOS Terminal or iTerm2 right now—no installation required:
+Test directly in macOS Terminal or iTerm2 right now—no installation required. You can pass **`lat`**, **`lon`**, **`level`** (`basic`, `intermediate`, `advanced`, `json`), and optional **`d`** (Unix timestamp) directly in the `curl` URL:
 
 ```bash
 # Level 1 — Basic (Icon only)
-curl -s "https://realityexpander.github.io/Moonphase-for-BASH/index.html" \
+URL="https://realityexpander.github.io/Moonphase-for-BASH/index.html?level=basic"
+curl -s "$URL" \
   | sed -n '/MOON_ENGINE_START/,/MOON_ENGINE_END/p' \
-  | { cat; echo 'MoonEngine.formatMoonPrompt("basic");'; } \
+  | { cat; echo "MoonEngine.runFromUrl('$URL');"; } \
   | osascript -l JavaScript
 
 # Level 2 — Intermediate (Icon + Illumination %)
-curl -s "https://realityexpander.github.io/Moonphase-for-BASH/index.html" \
+URL="https://realityexpander.github.io/Moonphase-for-BASH/index.html?level=intermediate"
+curl -s "$URL" \
   | sed -n '/MOON_ENGINE_START/,/MOON_ENGINE_END/p' \
-  | { cat; echo 'MoonEngine.formatMoonPrompt("intermediate");'; } \
+  | { cat; echo "MoonEngine.runFromUrl('$URL');"; } \
   | osascript -l JavaScript
 
-# Level 3 — Advanced (Icon + % + Rise/Set + Age + Next Event + Risk)
-curl -s "https://realityexpander.github.io/Moonphase-for-BASH/index.html" \
+# Level 3 — Advanced (lat & lon passed directly in the curl URL)
+URL="https://realityexpander.github.io/Moonphase-for-BASH/index.html?lat=19.4326&lon=-99.1332&level=advanced"
+curl -s "$URL" \
   | sed -n '/MOON_ENGINE_START/,/MOON_ENGINE_END/p' \
-  | { cat; echo 'MoonEngine.formatMoonPrompt("advanced", Date.now(), 37.7749, -122.4194);'; } \
+  | { cat; echo "MoonEngine.runFromUrl('$URL');"; } \
   | osascript -l JavaScript
 
-# Raw JSON (FarmSense-compatible fields + extended lunar stats)
-curl -s "https://realityexpander.github.io/Moonphase-for-BASH/index.html" \
+# Raw JSON (FarmSense-compatible fields + extended lunar stats for any lat/lon)
+URL="https://realityexpander.github.io/Moonphase-for-BASH/index.html?lat=19.4326&lon=-99.1332&level=json"
+curl -s "$URL" \
   | sed -n '/MOON_ENGINE_START/,/MOON_ENGINE_END/p' \
-  | { cat; echo 'MoonEngine.formatMoonPrompt("json", Date.now(), 37.7749, -122.4194);'; } \
+  | { cat; echo "MoonEngine.runFromUrl('$URL');"; } \
   | osascript -l JavaScript | jq .
 ```
 
@@ -83,6 +87,8 @@ curl -s "https://realityexpander.github.io/Moonphase-for-BASH/index.html" \
 
 ### Standalone BASH Usage
 
+All scripts accept location via **CLI flags** (highest priority), **`?lat=&lon=` in `MOON_URL`**, or **`MOON_LAT`/`MOON_LON` env vars**:
+
 ```bash
 git clone https://github.com/realityexpander/Moonphase-for-BASH.git ~/.moonphase-for-bash
 chmod +x ~/.moonphase-for-bash/scripts/*.sh
@@ -93,8 +99,15 @@ chmod +x ~/.moonphase-for-bash/scripts/*.sh
 # Intermediate
 ~/.moonphase-for-bash/scripts/moonphase_intermediate.sh
 
-# Advanced (with your coordinates)
-MOON_LAT=37.7749 MOON_LON=-122.4194 ~/.moonphase-for-bash/scripts/moonphase_advanced.sh
+# Advanced via CLI flags
+~/.moonphase-for-bash/scripts/moonphase_advanced.sh --lat 19.4326 --lon -99.1332
+
+# Advanced via URL query parameters
+MOON_URL="https://realityexpander.github.io/Moonphase-for-BASH/index.html?lat=19.4326&lon=-99.1332" \
+  ~/.moonphase-for-bash/scripts/moonphase_advanced.sh
+
+# Raw JSON output for any date & coordinates
+~/.moonphase-for-bash/scripts/moonphase_advanced.sh --lat 19.4326 --lon -99.1332 --json | jq .
 ```
 
 ---

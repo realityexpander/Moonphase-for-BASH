@@ -2,15 +2,17 @@
 # =============================================================================
 # Moonphase for BASH — Level 3: ADVANCED
 # =============================================================================
-# Outputs:
-#   - Moon phase icon (🌑..🌘)
-#   - Illumination percentage (e.g. 78.4%)
-#   - Moonrise & Moonset times (↑HH:MM ↓HH:MM) for MOON_LAT / MOON_LON
-#   - Toggleable extras:
-#       MOON_SHOW_AGE=1     -> Lunar age in days (e.g. 11.2d)
-#       MOON_SHOW_NEXT=1    -> Countdown to next Full or New Moon (e.g. 🌕3d)
-#       MOON_SHOW_SUPER=1   -> Supermoon / Micromoon indicator (⚡Super / ·Micro)
-#       MOON_SHOW_ANOMALY=1 -> Full/New Moon BASH anomaly warning badge (⚠)
+# Location precedence (highest to lowest):
+#   1. CLI flags:    --lat 19.4326 --lon -99.1332 [--date <unix_ts>] [--json]
+#   2. URL params:   MOON_URL="...?lat=19.4326&lon=-99.1332"
+#   3. Env vars:     MOON_LAT=19.4326 MOON_LON=-99.1332
+#   4. Defaults:     37.7749, -122.4194
+#
+# Toggleable extras (env vars or URL params ?age=0&next=1&super=1&anomaly=1):
+#   MOON_SHOW_AGE=1     -> Lunar age in days (e.g. 11.2d)
+#   MOON_SHOW_NEXT=1    -> Countdown to next Full or New Moon (e.g. 🌕3d)
+#   MOON_SHOW_SUPER=1   -> Supermoon / Micromoon indicator (⚡Super / ·Micro)
+#   MOON_SHOW_ANOMALY=1 -> Full/New Moon BASH anomaly warning badge (⚠)
 #
 # Output example: 🌔 78.4% ↑14:22 ↓03:48 11.2d 🌕3d
 # =============================================================================
@@ -18,8 +20,8 @@
 set -euo pipefail
 
 MOON_URL="${MOON_URL:-https://realityexpander.github.io/Moonphase-for-BASH/index.html}"
-MOON_LAT="${MOON_LAT:-37.7749}"    # Set your latitude  (°N, e.g. 37.7749 for SF)
-MOON_LON="${MOON_LON:--122.4194}"  # Set your longitude (°E, e.g. -122.4194 for SF)
+MOON_LAT="${MOON_LAT:-37.7749}"
+MOON_LON="${MOON_LON:--122.4194}"
 
 MOON_SHOW_AGE="${MOON_SHOW_AGE:-1}"
 MOON_SHOW_NEXT="${MOON_SHOW_NEXT:-1}"
@@ -29,6 +31,18 @@ MOON_SHOW_ANOMALY="${MOON_SHOW_ANOMALY:-1}"
 MOON_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}"
 MOON_ENGINE_CACHE="${MOON_CACHE_DIR}/moonphase_engine.js"
 MOON_ENGINE_TTL="${MOON_ENGINE_TTL:-86400}"
+
+CLI_LAT="" CLI_LON="" CLI_DATE="" CLI_LEVEL=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --lat)     CLI_LAT="$2"; shift 2 ;;
+    --lon)     CLI_LON="$2"; shift 2 ;;
+    -d|--date) CLI_DATE="$2"; shift 2 ;;
+    --url)     MOON_URL="$2"; shift 2 ;;
+    --json)    CLI_LEVEL="json"; shift ;;
+    *) shift ;;
+  esac
+done
 
 _moon_bool() { [[ "$1" == "1" || "$1" == "true" ]] && echo "true" || echo "false"; }
 
@@ -48,8 +62,11 @@ _moon_ensure_engine() {
     fi
   fi
 
+  local fetch_url="$MOON_URL"
+  [[ "$fetch_url" == file://* ]] && fetch_url="${fetch_url%%\?*}"
+
   local tmp="${MOON_ENGINE_CACHE}.tmp.$$"
-  if curl -fsSL --max-time 3 "$MOON_URL" 2>/dev/null \
+  if curl -fsSL --max-time 3 "$fetch_url" 2>/dev/null \
       | sed -n '/MOON_ENGINE_START/,/MOON_ENGINE_END/p' > "$tmp" && [[ -s "$tmp" ]]; then
     mv "$tmp" "$MOON_ENGINE_CACHE"
   else
@@ -72,5 +89,13 @@ _moon_run_js() {
 _moon_ensure_engine
 [[ -s "$MOON_ENGINE_CACHE" ]] || { echo "🌑 --%"; exit 0; }
 
+EFFECTIVE_URL="$MOON_URL"
+SEP="?"; [[ "$EFFECTIVE_URL" == *"?"* ]] && SEP="&"
+[[ -n "$CLI_LAT" ]]   && { EFFECTIVE_URL="${EFFECTIVE_URL}${SEP}lat=${CLI_LAT}"; SEP="&"; }
+[[ -n "$CLI_LON" ]]   && { EFFECTIVE_URL="${EFFECTIVE_URL}${SEP}lon=${CLI_LON}"; SEP="&"; }
+[[ -n "$CLI_DATE" ]]  && { EFFECTIVE_URL="${EFFECTIVE_URL}${SEP}d=${CLI_DATE}"; SEP="&"; }
+[[ -n "$CLI_LEVEL" ]] && { EFFECTIVE_URL="${EFFECTIVE_URL}${SEP}level=${CLI_LEVEL}"; SEP="&"; }
+
+SAFE_URL="${EFFECTIVE_URL//\'/\\\'}"
 OPTS="{showAge:$(_moon_bool "$MOON_SHOW_AGE"),showNext:$(_moon_bool "$MOON_SHOW_NEXT"),showSuper:$(_moon_bool "$MOON_SHOW_SUPER"),showAnomaly:$(_moon_bool "$MOON_SHOW_ANOMALY")}"
-_moon_run_js "MoonEngine.formatMoonPrompt('advanced', Date.now(), ${MOON_LAT}, ${MOON_LON}, ${OPTS})"
+_moon_run_js "MoonEngine.runFromUrl('${SAFE_URL}', 'advanced', ${MOON_LAT}, ${MOON_LON}, ${OPTS})"

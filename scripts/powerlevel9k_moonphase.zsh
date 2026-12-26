@@ -5,9 +5,10 @@
 #   source /path/to/Moonphase-for-BASH/scripts/powerlevel9k_moonphase.zsh
 #
 # Configuration (override in ~/.zshrc before or after sourcing):
+#   export MOON_URL="https://realityexpander.github.io/Moonphase-for-BASH/index.html?lat=19.4326&lon=-99.1332"
 #   export MOON_LEVEL="intermediate"   # basic | intermediate | advanced
-#   export MOON_LAT="37.7749"          # Your latitude  (used in advanced mode)
-#   export MOON_LON="-122.4194"        # Your longitude (used in advanced mode)
+#   export MOON_LAT="37.7749"          # Fallback latitude  (overridden by ?lat= in MOON_URL)
+#   export MOON_LON="-122.4194"        # Fallback longitude (overridden by ?lon= in MOON_URL)
 #   export MOON_CACHE_TTL="3600"       # Prompt refresh interval in seconds (60m)
 #   export MOON_SHOW_AGE="1"           # Advanced: show lunar age (e.g. 11.2d)
 #   export MOON_SHOW_NEXT="1"          # Advanced: show next Full/New countdown
@@ -49,8 +50,11 @@ _zsh_moon_ensure_engine() {
     fi
   fi
 
+  local fetch_url="$MOON_URL"
+  [[ "$fetch_url" == file://* ]] && fetch_url="${fetch_url%%\?*}"
+
   local tmp="${engine_file}.tmp.$$"
-  if curl -fsSL --max-time 3 "$MOON_URL" \
+  if curl -fsSL --max-time 3 "$fetch_url" 2>/dev/null \
       | sed -n '/MOON_ENGINE_START/,/MOON_ENGINE_END/p' > "$tmp" 2>/dev/null \
       && [[ -s "$tmp" ]]; then
     mv "$tmp" "$engine_file"
@@ -84,7 +88,8 @@ zsh_moonphase() {
   fi
 
   local opts="{showAge:$(_zsh_moon_bool "$MOON_SHOW_AGE"),showNext:$(_zsh_moon_bool "$MOON_SHOW_NEXT"),showSuper:$(_zsh_moon_bool "$MOON_SHOW_SUPER"),showAnomaly:$(_zsh_moon_bool "$MOON_SHOW_ANOMALY")}"
-  local js_expr="MoonEngine.formatMoonPrompt('${MOON_LEVEL}', Date.now(), ${MOON_LAT}, ${MOON_LON}, ${opts})"
+  local safe_url="${MOON_URL//\'/\\\'}"
+  local js_expr="MoonEngine.runFromUrl('${safe_url}', '${MOON_LEVEL}', ${MOON_LAT}, ${MOON_LON}, ${opts})"
   local moon_out=""
 
   if command -v osascript >/dev/null 2>&1; then
