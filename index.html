@@ -258,12 +258,30 @@
     }
 
     /* Controls bar */
+    .controls-card {
+      position: relative;
+      z-index: 20;
+      margin-bottom: 20px;
+    }
+
+    .controls-hint {
+      font-size: 0.82rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 10px;
+      padding: 7px 12px;
+    }
+
     .controls-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       align-items: flex-end;
-      margin-bottom: 20px;
     }
 
     .control-group {
@@ -292,6 +310,7 @@
 
     input:focus, select:focus {
       border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.16);
     }
 
     button.btn {
@@ -309,6 +328,220 @@
       background: rgba(56, 189, 248, 0.16);
       border-color: rgba(56, 189, 248, 0.4);
       color: var(--accent);
+    }
+
+    /* Date & Time trigger + Value Modification Pop-Up */
+    .dt-anchor {
+      position: relative;
+    }
+
+    .dt-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 210px;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .dt-trigger:hover, .dt-trigger:focus, .dt-trigger[aria-expanded="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.18);
+      outline: none;
+    }
+
+    .dt-trigger .dt-edit-tag {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .dt-popup {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 344px;
+      max-width: calc(100vw - 40px);
+      background: #0c142c;
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+      z-index: 100;
+      display: none;
+    }
+
+    .dt-popup.open {
+      display: block;
+    }
+
+    .dt-popup-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .dt-popup-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .dt-popup-preview {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .dt-popup-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .dt-fields {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .dt-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .dt-field label {
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .dt-field input {
+      width: 100%;
+      text-align: center;
+      padding: 7px 4px;
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dt-steppers {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .dt-step-btn {
+      flex: 1;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--text-main);
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .dt-step-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .dt-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .dt-actions .btn {
+      padding: 6px 13px;
+      font-size: 0.8rem;
+    }
+
+    /* ±60-Day Time-Travel Slider */
+    .time-slider-wrap {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .time-slider-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .time-slider-offset {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    input[type="range"].time-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      padding: 0;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(129, 140, 248, 0.45), rgba(56, 189, 248, 0.55), rgba(252, 211, 77, 0.45));
+      cursor: pointer;
+    }
+
+    input[type="range"].time-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+      cursor: grab;
+    }
+
+    input[type="range"].time-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+      cursor: grab;
+    }
+
+    .time-slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      margin-top: 6px;
     }
 
     /* Stats Grid */
@@ -550,21 +783,101 @@
     </section>
 
     <!-- Date & Location Controls -->
-    <section class="card controls-bar" aria-label="Date and Location Controls">
-      <div class="control-group">
-        <label for="date-input">Date &amp; Time (Local)</label>
-        <input type="datetime-local" id="date-input" />
+    <section class="card controls-card" aria-label="Date and Location Controls">
+      <div class="controls-hint">
+        <span>⌨️</span>
+        <span>Use arrow keys to modify any value. Hold shift for x10 adjustments.</span>
       </div>
-      <div class="control-group">
-        <label for="lat-input">Latitude (°N)</label>
-        <input type="number" id="lat-input" step="0.0001" min="-90" max="90" style="width: 118px;" />
+
+      <div class="controls-bar">
+        <div class="control-group dt-anchor">
+          <label for="date-trigger">Date &amp; Time (Local)</label>
+          <button type="button" class="dt-trigger" id="date-trigger" aria-haspopup="dialog" aria-expanded="false">
+            <span id="date-trigger-text">—</span>
+            <span class="dt-edit-tag">Edit ▾</span>
+          </button>
+
+          <!-- Value Modification Pop-Up Window -->
+          <div class="dt-popup" id="dt-popup" role="dialog" aria-label="Modify Date and Time">
+            <div class="dt-popup-hdr">
+              <span class="dt-popup-title">Modify Date &amp; Time</span>
+              <span class="dt-popup-preview" id="dt-popup-preview">—</span>
+            </div>
+            <div class="dt-popup-sub">↑/↓ ±1 · Shift + ↑/↓ ±10 · Enter to apply · Esc to revert</div>
+
+            <div class="dt-fields">
+              <div class="dt-field">
+                <label for="dt-year">Year</label>
+                <input type="text" inputmode="numeric" id="dt-year" data-part="year" autocomplete="off" />
+              </div>
+              <div class="dt-field">
+                <label for="dt-month">Month</label>
+                <input type="text" inputmode="numeric" id="dt-month" data-part="month" autocomplete="off" />
+              </div>
+              <div class="dt-field">
+                <label for="dt-day">Day</label>
+                <input type="text" inputmode="numeric" id="dt-day" data-part="day" autocomplete="off" />
+              </div>
+              <div class="dt-field">
+                <label for="dt-hour">Hour</label>
+                <input type="text" inputmode="numeric" id="dt-hour" data-part="hour" autocomplete="off" />
+              </div>
+              <div class="dt-field">
+                <label for="dt-min">Min</label>
+                <input type="text" inputmode="numeric" id="dt-min" data-part="minute" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="dt-steppers" aria-label="Quick Step Buttons">
+              <button type="button" class="dt-step-btn" data-delta="-10">−10</button>
+              <button type="button" class="dt-step-btn" data-delta="-1">−1</button>
+              <button type="button" class="dt-step-btn" data-delta="1">+1</button>
+              <button type="button" class="dt-step-btn" data-delta="10">+10</button>
+            </div>
+
+            <div class="dt-actions">
+              <button type="button" class="btn" id="dt-cancel">Esc · Revert</button>
+              <button type="button" class="btn btn-accent" id="dt-apply">Enter · Apply</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="lat-input">Latitude (°N)</label>
+          <input type="text" inputmode="decimal" id="lat-input" style="width: 118px; font-family: var(--mono);" />
+        </div>
+        <div class="control-group">
+          <label for="lon-input">Longitude (°E)</label>
+          <input type="text" inputmode="decimal" id="lon-input" style="width: 118px; font-family: var(--mono);" />
+        </div>
+        <button class="btn btn-accent" id="btn-now" type="button">Now</button>
+        <button class="btn" id="btn-geo" type="button">Use My Location</button>
       </div>
-      <div class="control-group">
-        <label for="lon-input">Longitude (°E)</label>
-        <input type="number" id="lon-input" step="0.0001" min="-180" max="180" style="width: 118px;" />
+
+      <!-- ±60-Day Time-Travel Slider -->
+      <div class="time-slider-wrap">
+        <div class="time-slider-hdr">
+          <span>Time Travel Slider (±60 days)</span>
+          <span class="time-slider-offset" id="slider-offset-label">Now</span>
+        </div>
+        <input
+          type="range"
+          class="time-slider"
+          id="time-slider"
+          min="-1440"
+          max="1440"
+          step="1"
+          value="0"
+          aria-label="Date and time offset in hours from -60 days to +60 days"
+        />
+        <div class="time-slider-ticks">
+          <span>−60d</span>
+          <span>−30d</span>
+          <span>Now</span>
+          <span>+30d</span>
+          <span>+60d</span>
+        </div>
       </div>
-      <button class="btn btn-accent" id="btn-now" type="button">Now</button>
-      <button class="btn" id="btn-geo" type="button">Use My Location</button>
     </section>
 
     <!-- Stats Grid -->
@@ -1043,8 +1356,10 @@
       "use strict";
 
       var PAGE_URL = "https://realityexpander.github.io/Moonphase-for-BASH/index.html";
+      var nowInit = Date.now();
       var state = {
-        dateMs: Date.now(),
+        dateMs: nowInit,
+        sliderAnchorMs: nowInit,
         lat: 37.7749,
         lon: -122.4194,
         southern: false,
@@ -1090,7 +1405,19 @@
         lunarAge: document.getElementById("lunar-age"),
         heroRiseSet: document.getElementById("hero-riseset"),
         cycleFill: document.getElementById("cycle-fill"),
-        dateInput: document.getElementById("date-input"),
+        dateTrigger: document.getElementById("date-trigger"),
+        dateTriggerText: document.getElementById("date-trigger-text"),
+        dtPopup: document.getElementById("dt-popup"),
+        dtPopupPreview: document.getElementById("dt-popup-preview"),
+        dtYear: document.getElementById("dt-year"),
+        dtMonth: document.getElementById("dt-month"),
+        dtDay: document.getElementById("dt-day"),
+        dtHour: document.getElementById("dt-hour"),
+        dtMin: document.getElementById("dt-min"),
+        dtApply: document.getElementById("dt-apply"),
+        dtCancel: document.getElementById("dt-cancel"),
+        timeSlider: document.getElementById("time-slider"),
+        sliderOffsetLabel: document.getElementById("slider-offset-label"),
         latInput: document.getElementById("lat-input"),
         lonInput: document.getElementById("lon-input"),
         btnNow: document.getElementById("btn-now"),
@@ -1110,11 +1437,40 @@
         copyCode: document.getElementById("copy-code")
       };
 
-      function toLocalDateTimeInput(ms) {
+      var dtFields = [els.dtYear, els.dtMonth, els.dtDay, els.dtHour, els.dtMin];
+      var popupState = {
+        open: false,
+        originalMs: state.dateMs,
+        originalLiveDate: state.liveDate,
+        activeField: els.dtDay
+      };
+
+      function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+
+      function formatTriggerDate(ms) {
         var d = new Date(ms);
-        function p(n) { return n < 10 ? "0" + n : "" + n; }
-        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
-          "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) +
+          "  " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
+      function syncSliderFromDate() {
+        var diffHours = Math.round((state.dateMs - state.sliderAnchorMs) / 3600000);
+        var clamped = Math.max(-1440, Math.min(1440, diffHours));
+        els.timeSlider.value = String(clamped);
+
+        if (diffHours === 0) {
+          els.sliderOffsetLabel.textContent = "Now";
+        } else {
+          var sign = diffHours > 0 ? "+" : "−";
+          var absH = Math.abs(diffHours);
+          var days = Math.floor(absH / 24);
+          var hrs = absH % 24;
+          var label = sign + (days > 0 ? days + "d" : "") + (days > 0 && hrs > 0 ? " " : "") + (hrs > 0 ? hrs + "h" : "");
+          if (Math.abs(diffHours) > 1440) {
+            label += " (beyond ±60d)";
+          }
+          els.sliderOffsetLabel.textContent = label;
+        }
       }
 
       function renderMoonSVG(phaseProgress, illumination, southern) {
@@ -1122,61 +1478,57 @@
         var cx = 100, cy = 100;
         var waxing = phaseProgress < 0.5;
         var litOnRight = southern ? !waxing : waxing;
+        var shadowOnRight = !litOnRight;
         var k = illumination;
 
-        // Terminator ellipse horizontal radius
+        // Shadow path covers the UNLIT portion of the real Moon photograph
         var rx = Math.abs(1 - 2 * k) * R;
-        var outerSweep = litOnRight ? 1 : 0;
-        // Crescent vs Gibbous terminator sweep
+        var outerSweep = shadowOnRight ? 1 : 0;
         var innerSweep;
         if (k < 0.5) {
-          innerSweep = litOnRight ? 0 : 1;
+          // Crescent: shadow covers > 50% of disc, bulges into lit side
+          innerSweep = shadowOnRight ? 1 : 0;
         } else {
-          innerSweep = litOnRight ? 1 : 0;
+          // Gibbous: shadow covers < 50% of disc, recedes toward shadow edge
+          innerSweep = shadowOnRight ? 0 : 1;
         }
 
-        var litPath = "";
-        if (k <= 0.004) {
-          litPath = "";
-        } else if (k >= 0.996) {
-          litPath = "M " + cx + " " + (cy - R) +
+        var shadowPath = "";
+        if (k >= 0.996) {
+          shadowPath = "";
+        } else if (k <= 0.004) {
+          shadowPath = "M " + cx + " " + (cy - R) +
             " A " + R + " " + R + " 0 1 1 " + cx + " " + (cy + R) +
             " A " + R + " " + R + " 0 1 1 " + cx + " " + (cy - R) + " Z";
         } else {
-          litPath =
+          shadowPath =
             "M " + cx + " " + (cy - R) +
             " A " + R + " " + R + " 0 0 " + outerSweep + " " + cx + " " + (cy + R) +
             " A " + rx.toFixed(2) + " " + R + " 0 0 " + innerSweep + " " + cx + " " + (cy - R) +
             " Z";
         }
 
-        els.moonGlow.style.opacity = (0.15 + k * 0.75).toFixed(2);
+        els.moonGlow.style.opacity = (0.14 + k * 0.78).toFixed(2);
+        var imgTransform = southern ? ' transform="rotate(180 100 100)"' : "";
 
         els.moonSvg.innerHTML =
           '<defs>' +
-            '<radialGradient id="moonDark" cx="45%" cy="40%" r="65%">' +
-              '<stop offset="0%" stop-color="#1e293b"/>' +
-              '<stop offset="100%" stop-color="#090e1a"/>' +
-            '</radialGradient>' +
-            '<radialGradient id="moonLit" cx="42%" cy="38%" r="68%">' +
-              '<stop offset="0%" stop-color="#fffbeb"/>' +
-              '<stop offset="65%" stop-color="#e2e8f0"/>' +
-              '<stop offset="100%" stop-color="#94a3b8"/>' +
+            '<radialGradient id="moonFallback" cx="42%" cy="38%" r="68%">' +
+              '<stop offset="0%" stop-color="#e2e8f0"/>' +
+              '<stop offset="70%" stop-color="#94a3b8"/>' +
+              '<stop offset="100%" stop-color="#475569"/>' +
             '</radialGradient>' +
             '<clipPath id="moonClip"><circle cx="100" cy="100" r="' + R + '"/></clipPath>' +
+            '<filter id="termBlur" x="-15%" y="-15%" width="130%" height="130%">' +
+              '<feGaussianBlur stdDeviation="2.4"/>' +
+            '</filter>' +
           '</defs>' +
-          '<circle cx="100" cy="100" r="' + R + '" fill="url(#moonDark)" stroke="rgba(148,163,184,0.28)" stroke-width="1.5"/>' +
+          '<circle cx="100" cy="100" r="' + R + '" fill="url(#moonFallback)"/>' +
           '<g clip-path="url(#moonClip)">' +
-            (litPath ? '<path d="' + litPath + '" fill="url(#moonLit)"/>' : '') +
-            '<g opacity="0.14" fill="#334155">' +
-              '<circle cx="76" cy="74" r="18"/>' +
-              '<circle cx="118" cy="84" r="14"/>' +
-              '<circle cx="96" cy="118" r="22"/>' +
-              '<circle cx="128" cy="114" r="11"/>' +
-              '<circle cx="68" cy="114" r="12"/>' +
-              '<circle cx="104" cy="64" r="9"/>' +
-            '</g>' +
-          '</g>';
+            '<image href="./assets/moon.jpg" x="' + (cx - R) + '" y="' + (cy - R) + '" width="' + (R * 2) + '" height="' + (R * 2) + '" preserveAspectRatio="xMidYMid slice"' + imgTransform + '/>' +
+            (shadowPath ? '<path d="' + shadowPath + '" fill="rgba(4, 7, 18, 0.90)" filter="url(#termBlur)"/>' : '') +
+          '</g>' +
+          '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="1.2"/>';
       }
 
       function formatCountdown(targetMs, nowMs) {
@@ -1253,6 +1605,11 @@ sedFilter +
           weekday: "short", year: "numeric", month: "short", day: "numeric",
           hour: "2-digit", minute: "2-digit"
         });
+        els.dateTriggerText.textContent = formatTriggerDate(state.dateMs);
+        if (popupState.open) {
+          els.dtPopupPreview.textContent = data.Emoji + " " + data.IlluminationPct + "%";
+        }
+        syncSliderFromDate();
 
         els.illumPct.textContent = data.IlluminationPct + "%";
         els.lunarAge.textContent = data.Age.toFixed(1) + " d";
@@ -1314,41 +1671,234 @@ sedFilter +
         els.codeBlock.textContent = snip.code;
       }
 
-      // Sync inputs
-      els.dateInput.value = toLocalDateTimeInput(state.dateMs);
-      els.latInput.value = state.lat;
-      els.lonInput.value = state.lon;
+      // ---- Date & Time Value Modification Pop-Up ----
+      function populatePopupFields(ms) {
+        var d = new Date(ms);
+        els.dtYear.value = String(d.getFullYear());
+        els.dtMonth.value = pad2(d.getMonth() + 1);
+        els.dtDay.value = pad2(d.getDate());
+        els.dtHour.value = pad2(d.getHours());
+        els.dtMin.value = pad2(d.getMinutes());
+      }
 
-      els.dateInput.addEventListener("change", function () {
-        var parsed = new Date(els.dateInput.value).getTime();
-        if (!isNaN(parsed)) {
+      function readPopupDateMs() {
+        var y = parseInt(els.dtYear.value, 10);
+        var m = parseInt(els.dtMonth.value, 10);
+        var d = parseInt(els.dtDay.value, 10);
+        var hr = parseInt(els.dtHour.value, 10);
+        var mn = parseInt(els.dtMin.value, 10);
+        if (isNaN(y) || isNaN(m) || isNaN(d) || isNaN(hr) || isNaN(mn)) return null;
+        y = Math.max(1900, Math.min(2200, y));
+        var dt = new Date(y, m - 1, d, hr, mn, 0, 0);
+        return isNaN(dt.getTime()) ? null : dt.getTime();
+      }
+
+      function stepPopupPart(part, delta) {
+        var d = new Date(state.dateMs);
+        if (part === "year") d.setFullYear(Math.max(1900, Math.min(2200, d.getFullYear() + delta)));
+        else if (part === "month") d.setMonth(d.getMonth() + delta);
+        else if (part === "day") d.setDate(d.getDate() + delta);
+        else if (part === "hour") d.setHours(d.getHours() + delta);
+        else if (part === "minute") d.setMinutes(d.getMinutes() + delta);
+
+        state.dateMs = d.getTime();
+        state.liveDate = false;
+        populatePopupFields(state.dateMs);
+        render();
+      }
+
+      function openPopup() {
+        if (popupState.open) return;
+        popupState.open = true;
+        popupState.originalMs = state.dateMs;
+        popupState.originalLiveDate = state.liveDate;
+        populatePopupFields(state.dateMs);
+        els.dtPopup.classList.add("open");
+        els.dateTrigger.setAttribute("aria-expanded", "true");
+        render();
+        popupState.activeField = els.dtDay;
+        els.dtDay.focus();
+        els.dtDay.select();
+      }
+
+      function commitPopup() {
+        if (!popupState.open) return;
+        var parsed = readPopupDateMs();
+        if (parsed !== null) {
           state.dateMs = parsed;
           state.liveDate = false;
-          render();
+        }
+        popupState.open = false;
+        els.dtPopup.classList.remove("open");
+        els.dateTrigger.setAttribute("aria-expanded", "false");
+        render();
+        els.dateTrigger.focus();
+      }
+
+      function cancelPopup() {
+        if (!popupState.open) return;
+        state.dateMs = popupState.originalMs;
+        state.liveDate = popupState.originalLiveDate;
+        popupState.open = false;
+        els.dtPopup.classList.remove("open");
+        els.dateTrigger.setAttribute("aria-expanded", "false");
+        render();
+        els.dateTrigger.focus();
+      }
+
+      els.dateTrigger.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (popupState.open) cancelPopup();
+        else openPopup();
+      });
+
+      els.dtApply.addEventListener("click", commitPopup);
+      els.dtCancel.addEventListener("click", cancelPopup);
+
+      dtFields.forEach(function (field) {
+        field.addEventListener("focus", function () {
+          popupState.activeField = field;
+          field.select();
+        });
+
+        field.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            e.preventDefault();
+            var step = e.shiftKey ? 10 : 1;
+            var dir = e.key === "ArrowUp" ? 1 : -1;
+            stepPopupPart(field.getAttribute("data-part"), dir * step);
+            field.select();
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            commitPopup();
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            cancelPopup();
+          }
+        });
+
+        field.addEventListener("wheel", function (e) {
+          if (document.activeElement !== field) return;
+          e.preventDefault();
+          var step = e.shiftKey ? 10 : 1;
+          var dir = e.deltaY < 0 ? 1 : -1;
+          stepPopupPart(field.getAttribute("data-part"), dir * step);
+          field.select();
+        }, { passive: false });
+
+        field.addEventListener("input", function () {
+          var parsed = readPopupDateMs();
+          if (parsed !== null) {
+            state.dateMs = parsed;
+            state.liveDate = false;
+            render();
+          }
+        });
+      });
+
+      document.querySelectorAll(".dt-step-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var delta = parseInt(btn.getAttribute("data-delta"), 10);
+          var target = popupState.activeField || els.dtDay;
+          stepPopupPart(target.getAttribute("data-part"), delta);
+          target.focus();
+          target.select();
+        });
+      });
+
+      document.addEventListener("click", function (e) {
+        if (popupState.open && !els.dtPopup.contains(e.target) && e.target !== els.dateTrigger && !els.dateTrigger.contains(e.target)) {
+          cancelPopup();
         }
       });
 
-      function onCoordChange() {
-        var lat = parseFloat(els.latInput.value);
-        var lon = parseFloat(els.lonInput.value);
-        if (!isNaN(lat) && !isNaN(lon)) {
-          state.lat = Math.max(-90, Math.min(90, lat));
-          state.lon = Math.max(-180, Math.min(180, lon));
-          try {
-            localStorage.setItem("moon_lat", String(state.lat));
-            localStorage.setItem("moon_lon", String(state.lon));
-          } catch (e) {}
+      // ---- ±60-Day Time-Travel Slider ----
+      els.timeSlider.addEventListener("input", function () {
+        if (popupState.open) cancelPopup();
+        var hoursOffset = parseInt(els.timeSlider.value, 10);
+        state.dateMs = state.sliderAnchorMs + hoursOffset * 3600000;
+        state.liveDate = (hoursOffset === 0);
+        render();
+      });
+
+      // ---- Latitude & Longitude (with Arrow ±0.1° / Shift+Arrow ±1.0°, Enter/Esc) ----
+      els.latInput.value = state.lat.toFixed(4);
+      els.lonInput.value = state.lon.toFixed(4);
+
+      function applyCoord(inputEl, key, minVal, maxVal) {
+        var v = parseFloat(inputEl.value);
+        if (!isNaN(v)) {
+          v = Math.max(minVal, Math.min(maxVal, v));
+          state[key] = Math.round(v * 10000) / 10000;
+          inputEl.value = state[key].toFixed(4);
+          try { localStorage.setItem("moon_" + key, String(state[key])); } catch (e) {}
           render();
+        } else {
+          inputEl.value = state[key].toFixed(4);
         }
       }
 
-      els.latInput.addEventListener("change", onCoordChange);
-      els.lonInput.addEventListener("change", onCoordChange);
+      function wireCoordInput(inputEl, key, minVal, maxVal) {
+        var origVal = state[key];
+        inputEl.addEventListener("focus", function () {
+          origVal = state[key];
+          inputEl.select();
+        });
+        inputEl.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            e.preventDefault();
+            var step = e.shiftKey ? 1.0 : 0.1;
+            var dir = e.key === "ArrowUp" ? 1 : -1;
+            var cur = parseFloat(inputEl.value);
+            if (isNaN(cur)) cur = state[key];
+            var next = Math.max(minVal, Math.min(maxVal, Math.round((cur + dir * step) * 10000) / 10000));
+            inputEl.value = next.toFixed(4);
+            state[key] = next;
+            try { localStorage.setItem("moon_" + key, String(state[key])); } catch (err) {}
+            render();
+            inputEl.select();
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            applyCoord(inputEl, key, minVal, maxVal);
+            origVal = state[key];
+            inputEl.blur();
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            state[key] = origVal;
+            inputEl.value = origVal.toFixed(4);
+            try { localStorage.setItem("moon_" + key, String(state[key])); } catch (err) {}
+            render();
+            inputEl.blur();
+          }
+        });
+        inputEl.addEventListener("wheel", function (e) {
+          if (document.activeElement !== inputEl) return;
+          e.preventDefault();
+          var step = e.shiftKey ? 1.0 : 0.1;
+          var dir = e.deltaY < 0 ? 1 : -1;
+          var cur = parseFloat(inputEl.value);
+          if (isNaN(cur)) cur = state[key];
+          var next = Math.max(minVal, Math.min(maxVal, Math.round((cur + dir * step) * 10000) / 10000));
+          inputEl.value = next.toFixed(4);
+          state[key] = next;
+          try { localStorage.setItem("moon_" + key, String(state[key])); } catch (err) {}
+          render();
+          inputEl.select();
+        }, { passive: false });
+        inputEl.addEventListener("change", function () {
+          applyCoord(inputEl, key, minVal, maxVal);
+        });
+      }
+
+      wireCoordInput(els.latInput, "lat", -90, 90);
+      wireCoordInput(els.lonInput, "lon", -180, 180);
 
       els.btnNow.addEventListener("click", function () {
-        state.dateMs = Date.now();
+        if (popupState.open) cancelPopup();
+        var now = Date.now();
+        state.dateMs = now;
+        state.sliderAnchorMs = now;
         state.liveDate = true;
-        els.dateInput.value = toLocalDateTimeInput(state.dateMs);
         render();
       });
 
@@ -1362,8 +1912,8 @@ sedFilter +
           function (pos) {
             state.lat = Math.round(pos.coords.latitude * 10000) / 10000;
             state.lon = Math.round(pos.coords.longitude * 10000) / 10000;
-            els.latInput.value = state.lat;
-            els.lonInput.value = state.lon;
+            els.latInput.value = state.lat.toFixed(4);
+            els.lonInput.value = state.lon.toFixed(4);
             els.btnGeo.textContent = "Use My Location";
             try {
               localStorage.setItem("moon_lat", String(state.lat));
@@ -1403,9 +1953,10 @@ sedFilter +
       render();
       // Keep live clock updated every minute
       setInterval(function () {
-        if (state.liveDate) {
-          state.dateMs = Date.now();
-          els.dateInput.value = toLocalDateTimeInput(state.dateMs);
+        if (state.liveDate && !popupState.open) {
+          var now = Date.now();
+          state.dateMs = now;
+          state.sliderAnchorMs = now;
           render();
         }
       }, 60000);
