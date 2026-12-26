@@ -177,6 +177,20 @@ https://realityexpander.github.io/Moonphase-for-BASH/?d=1798300800&lat=37.7749&l
 
 ---
 
+## 🌕 BASH Script Anomaly Risk
+
+A tongue-in-cheek gauge built into both the web dashboard and the Advanced prompt (`⚠`) based on the time-honored developer lore that **strange things start happening in bash scripts around the Full Moon and New Moon**.
+
+In astronomy, **syzygy** is the straight-line alignment of the **Sun, Earth, and Moon**—which occurs twice each lunar cycle at the **New Moon** and **Full Moon** (producing spring tides and, allegedly, mysterious shell script failures). The risk level is calculated from the number of days to or from the nearest Full Moon or New Moon:
+
+| Risk Level | Window Around Full / New Moon | Dashboard Message | What It Means |
+| :--- | :--- | :--- | :--- |
+| **`LOW`** | More than **2.5 days** away | *"Scripts are behaving normally."* | You are safely between syzygies—your pipelines, cron jobs, and shell scripts are in calm waters. |
+| **`ELEVATED`** | Within **±2.5 days** (and > 1.0 day) | *"Approaching syzygy — double-check your quotes and exit codes."* | The Sun, Earth, and Moon are lining up for a Full or New Moon. Time to be extra careful with unquoted `$variables`, word splitting, and `set -euo pipefail`. |
+| **`HIGH`** | Within **±1.0 day** | *"Full/New Moon proximity! Watch your bash scripts closely."* | Peak syzygy! Full or New Moon is imminent or underway. In **Advanced** prompt mode (when `MOON_SHOW_ANOMALY=1`), a `⚠` badge appears and the PowerLevel9k prompt highlights in magenta. |
+
+---
+
 ## 🛠️ Offline Caching & Troubleshooting
 
 - **Offline Resilience:** On first run, the scripts extract the JS engine from `index.html` into `~/.cache/moonphase_engine.js`. Subsequent runs calculate the exact current phase locally with zero network latency, refreshing from GitHub Pages once every 24 hours (with a 3-second `curl` timeout so your prompt never hangs offline).
