@@ -1,0 +1,176 @@
+# 🌕 Moonphase for BASH
+
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live%20Demo-38bdf8?style=flat-square&logo=github)](https://realityexpander.github.io/Moonphase-for-BASH/)
+[![Zero API](https://img.shields.io/badge/External%20APIs-Zero-34d399?style=flat-square)](#how-it-works)
+[![macOS Native](https://img.shields.io/badge/macOS-osascript%20JXA-a78bfa?style=flat-square&logo=apple)](#quick-start-curl-one-liners)
+
+A **zero-API, single-file `index.html` lunar phase calculator & dashboard** hosted on **GitHub Pages**, engineered to be both a rich human-readable web UI *and* effortlessly callable from **macOS BASH / Zsh / iTerm2 + PowerLevel9k** prompts—because strange things start happening in bash scripts around the Full and New Moon.
+
+> [!NOTE]
+> Built as a self-reliant replacement for the defunct FarmSense Moon Phase API (`api.farmsense.net`). No third-party APIs, no rate limits, no API keys, and works offline via local caching.
+
+---
+
+## ✨ Features
+
+- **Human-Readable Astronomy Dashboard (`index.html`)**
+  - Procedural SVG Moon phase renderer with accurate terminator curve and Northern/Southern hemisphere toggle
+  - Illumination %, lunar age (days), cycle progress bar, and Earth–Moon distance (Supermoon / Micromoon detection)
+  - Location-aware **Moonrise & Moonset** solver (supports browser Geolocation or manual lat/lon)
+  - Upcoming **New Moon**, **1st Quarter**, **Full Moon**, and **3rd Quarter** countdowns
+  - Traditional Full Moon name, Brown Lunation Number, ecliptic zodiac sign, and a **BASH Script Anomaly Risk** meter
+  - Supports URL query parameters: `?d=<unix_timestamp>&lat=<lat>&lon=<lon>`
+- **BASH / Zsh Friendly (`curl` + macOS `osascript`)**
+  - Pure Jean Meeus lunar calculation engine lives inside `// === MOON_ENGINE_START ===` … `// === MOON_ENGINE_END ===` in `index.html` with zero browser-DOM dependencies.
+  - Runs natively on macOS using built-in **JavaScript for Automation** (`osascript -l JavaScript`)—no Node.js, Python, or Homebrew dependencies required (with automatic `node` fallback on Linux).
+  - Three ready-to-use prompt tiers: **Basic**, **Intermediate**, and **Advanced**.
+
+---
+
+## 🚀 Hosting on GitHub Pages
+
+1. **Fork or clone** this repository to your GitHub account.
+2. Open your repository on GitHub and go to **Settings → Pages**.
+3. Under **Build and deployment → Source**, select **Deploy from a branch**.
+4. Choose branch **`main`** and folder **`/ (root)`**, then click **Save**.
+5. After ~1 minute, your site will be live at:
+   ```text
+   https://<your-username>.github.io/Moonphase-for-BASH/
+   ```
+   *(If you fork this repo, set `export MOON_URL="https://<your-username>.github.io/Moonphase-for-BASH/index.html"` in your shell profile to point at your own deployment.)*
+
+---
+
+## ⚡ Quick Start (`curl` One-Liners)
+
+Test directly in macOS Terminal or iTerm2 right now—no installation required:
+
+```bash
+# Level 1 — Basic (Icon only)
+curl -s "https://realityexpander.github.io/Moonphase-for-BASH/index.html" \
+  | sed -n '/MOON_ENGINE_START/,/MOON_ENGINE_END/p' \
+  | { cat; echo 'MoonEngine.formatMoonPrompt("basic");'; } \
+  | osascript -l JavaScript
+
+# Level 2 — Intermediate (Icon + Illumination %)
+curl -s "https://realityexpander.github.io/Moonphase-for-BASH/index.html" \
+  | sed -n '/MOON_ENGINE_START/,/MOON_ENGINE_END/p' \
+  | { cat; echo 'MoonEngine.formatMoonPrompt("intermediate");'; } \
+  | osascript -l JavaScript
+
+# Level 3 — Advanced (Icon + % + Rise/Set + Age + Next Event + Risk)
+curl -s "https://realityexpander.github.io/Moonphase-for-BASH/index.html" \
+  | sed -n '/MOON_ENGINE_START/,/MOON_ENGINE_END/p' \
+  | { cat; echo 'MoonEngine.formatMoonPrompt("advanced", Date.now(), 37.7749, -122.4194);'; } \
+  | osascript -l JavaScript
+
+# Raw JSON (FarmSense-compatible fields + extended lunar stats)
+curl -s "https://realityexpander.github.io/Moonphase-for-BASH/index.html" \
+  | sed -n '/MOON_ENGINE_START/,/MOON_ENGINE_END/p' \
+  | { cat; echo 'MoonEngine.formatMoonPrompt("json", Date.now(), 37.7749, -122.4194);'; } \
+  | osascript -l JavaScript | jq .
+```
+
+---
+
+## 📊 Three BASH / Zsh Script Levels
+
+| Level | Script | Example Output | What's Included |
+| :--- | :--- | :--- | :--- |
+| **Basic** | [`scripts/moonphase_basic.sh`](scripts/moonphase_basic.sh) | `🌔` | Moon phase emoji only (`🌑`–`🌘`) |
+| **Intermediate** | [`scripts/moonphase_intermediate.sh`](scripts/moonphase_intermediate.sh) | `🌔 78.4%` | Icon + 1-decimal illumination % (FarmSense drop-in) |
+| **Advanced** | [`scripts/moonphase_advanced.sh`](scripts/moonphase_advanced.sh) | `🌔 78.4% ↑14:22 ↓03:48 11.2d 🌕3d` | Icon + % + Moonrise/Moonset + Lunar Age + Next Full/New countdown + Supermoon/Micromoon + Full/New `⚠` warning |
+
+### Standalone BASH Usage
+
+```bash
+git clone https://github.com/realityexpander/Moonphase-for-BASH.git ~/.moonphase-for-bash
+chmod +x ~/.moonphase-for-bash/scripts/*.sh
+
+# Basic
+~/.moonphase-for-bash/scripts/moonphase_basic.sh
+
+# Intermediate
+~/.moonphase-for-bash/scripts/moonphase_intermediate.sh
+
+# Advanced (with your coordinates)
+MOON_LAT=37.7749 MOON_LON=-122.4194 ~/.moonphase-for-bash/scripts/moonphase_advanced.sh
+```
+
+---
+
+## 💻 iTerm2 + Zsh + PowerLevel9k Setup
+
+[`scripts/powerlevel9k_moonphase.zsh`](scripts/powerlevel9k_moonphase.zsh) is a direct drop-in replacement for the old FarmSense `zsh_moonphase()` function, preserving the 60-minute prompt cache, PowerLevel9k segment styling, and `$iching` suffix.
+
+Add this to your **`~/.zshrc`**:
+
+```zsh
+# --- Moonphase for BASH (PowerLevel9k) ---
+export MOON_LEVEL="intermediate"   # "basic", "intermediate", or "advanced"
+export MOON_LAT="37.7749"          # Your latitude  (used in advanced mode)
+export MOON_LON="-122.4194"        # Your longitude (used in advanced mode)
+
+# Optional toggles for "advanced" mode (1 = on, 0 = off)
+export MOON_SHOW_AGE="1"           # Lunar age in days (e.g. 11.2d)
+export MOON_SHOW_NEXT="1"          # Next Full/New Moon countdown (e.g. 🌕3d)
+export MOON_SHOW_SUPER="1"         # Supermoon/Micromoon badge
+export MOON_SHOW_ANOMALY="1"       # Highlight prompt & show ⚠ near Full/New Moon
+
+source "$HOME/.moonphase-for-bash/scripts/powerlevel9k_moonphase.zsh"
+
+# PowerLevel9k segment configuration
+POWERLEVEL9K_CUSTOM_WEATHER="zsh_moonphase"
+POWERLEVEL9K_CUSTOM_WEATHER_BACKGROUND="black"
+POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(vcs custom_weather newline dir)
+```
+
+Reload your shell:
+
+```zsh
+source ~/.zshrc
+```
+
+---
+
+## ⚙️ Configuration Reference
+
+### Environment Variables
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `MOON_URL` | `https://realityexpander.github.io/Moonphase-for-BASH/index.html` | Hosted `index.html` URL to extract the lunar engine from |
+| `MOON_LEVEL` | `intermediate` | Prompt verbosity for Zsh: `basic`, `intermediate`, or `advanced` |
+| `MOON_LAT` | `37.7749` | Observer latitude in decimal degrees (`+N` / `-S`) for moonrise/moonset |
+| `MOON_LON` | `-122.4194` | Observer longitude in decimal degrees (`+E` / `-W`) for moonrise/moonset |
+| `MOON_CACHE_TTL` | `3600` | Prompt refresh interval in seconds (`3600` = 60 minutes) |
+| `MOON_ENGINE_TTL` | `86400` | How often to re-fetch `index.html` into `~/.cache/moonphase_engine.js` (24h) |
+| `MOON_FORCE_REFRESH` | `0` | Set to `1` to force an immediate re-download of `index.html` |
+| `MOON_SHOW_AGE` | `1` | Advanced mode: display lunar age in days |
+| `MOON_SHOW_NEXT` | `1` | Advanced mode: display countdown to next Full or New Moon |
+| `MOON_SHOW_SUPER` | `1` | Advanced mode: display `⚡Super` / `·Micro` near perigee/apogee Full Moon |
+| `MOON_SHOW_ANOMALY` | `1` | Advanced mode: display `⚠` (and highlight prompt) within ±1 day of Full/New Moon |
+
+### Web UI URL Query Parameters
+
+You can link directly to any date and location on the hosted page:
+
+```text
+https://realityexpander.github.io/Moonphase-for-BASH/?d=1798300800&lat=37.7749&lon=-122.4194
+```
+
+- `d`: Unix timestamp in seconds (or milliseconds)
+- `lat` / `lon`: Observer latitude and longitude
+
+---
+
+## 🛠️ Offline Caching & Troubleshooting
+
+- **Offline Resilience:** On first run, the scripts extract the JS engine from `index.html` into `~/.cache/moonphase_engine.js`. Subsequent runs calculate the exact current phase locally with zero network latency, refreshing from GitHub Pages once every 24 hours (with a 3-second `curl` timeout so your prompt never hangs offline).
+- **Force Refresh the Cached Engine:**
+  ```bash
+  MOON_FORCE_REFRESH=1 ~/.moonphase-for-bash/scripts/moonphase_intermediate.sh
+  ```
+- **Why does Moonrise or Moonset show `--:--` on some days?**
+  Because a lunar day is ~24 hours and 50 minutes, roughly once per lunar month the moon skips rising or setting within a single 24-hour calendar date. `--:--` indicates no rise or set event occurs on that local date.
+- **How it Works:** All astronomical calculations use simplified Jean Meeus (*Astronomical Algorithms*) lunar longitude, latitude, distance, illumination, and altitude-crossing equations—completely independent of any external API.
