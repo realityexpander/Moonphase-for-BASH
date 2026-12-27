@@ -4,7 +4,7 @@
 [![Zero API](https://img.shields.io/badge/External%20APIs-Zero-34d399?style=flat-square)](#how-it-works)
 [![macOS Native](https://img.shields.io/badge/macOS-osascript%20JXA-a78bfa?style=flat-square&logo=apple)](#quick-start-curl-one-liners)
 
-A **zero-API, single-file `index.html` lunar phase calculator & dashboard** hosted on **GitHub Pages**, engineered to be both a rich human-readable web UI *and* effortlessly callable from **macOS BASH / Zsh / iTerm2 + PowerLevel9k** prompts—because strange things start happening in bash scripts around the Full and New Moon. 🤪
+A **zero-API, single-file `index.html` lunar phase calculator & dashboard** hosted on **GitHub Pages**, engineered to be both a rich human-readable web UI *and* effortlessly callable from **macOS BASH / Zsh / iTerm2 + PowerLevel9k** prompts—because strange things start happening in code around the Full and New Moon. 🤪
 
 > [!NOTE]
 > Built as a self-reliant replacement for the defunct FarmSense Moon Phase API (`api.farmsense.net`). No third-party APIs, no rate limits, no API keys, and works offline via local caching.
@@ -18,7 +18,7 @@ A **zero-API, single-file `index.html` lunar phase calculator & dashboard** host
   - Illumination %, lunar age (days), cycle progress bar, and Earth–Moon distance (Supermoon / Micromoon detection)
   - Location-aware **Moonrise & Moonset** solver (supports browser Geolocation or manual lat/lon)
   - Upcoming **New Moon**, **1st Quarter**, **Full Moon**, and **3rd Quarter** countdowns
-  - Traditional Full Moon name, Brown Lunation Number, ecliptic zodiac sign, and a **BASH Script Anomaly Risk** meter
+  - Traditional Full Moon name, Brown Lunation Number, ecliptic zodiac sign, and a **Code Anomaly Risk** meter
   - Supports URL query parameters: `?d=<unix_timestamp>&lat=<lat>&lon=<lon>`
 - **BASH / Zsh Friendly (`curl` + macOS `osascript`)**
   - Pure Jean Meeus lunar calculation engine lives inside `// === MOON_ENGINE_START ===` … `// === MOON_ENGINE_END ===` in `index.html` with zero browser-DOM dependencies.
@@ -178,17 +178,17 @@ https://realityexpander.github.io/Moonphase-for-BASH/?d=1798300800&lat=37.7749&l
 
 ---
 
-## 🌕 BASH Script Anomaly Risk
+## 🌕 Code Anomaly Risk
 
-A tongue-in-cheek gauge built into both the web dashboard and the Advanced prompt (`⚠`) based on the time-honored developer lore that **strange things start happening in bash scripts around the Full Moon and New Moon**.
+A tongue-in-cheek gauge built into both the web dashboard and the Advanced prompt (`⚠`) based on the time-honored developer lore that **strange things start happening in code around the Full Moon and New Moon**.
 
-In astronomy, **syzygy** is the straight-line alignment of the **Sun, Earth, and Moon**—which occurs twice each lunar cycle at the **New Moon** and **Full Moon** (producing spring tides and, allegedly, mysterious shell script failures). The risk level is calculated from the number of days to or from the nearest Full Moon or New Moon:
+In astronomy, **syzygy** is the straight-line alignment of the **Sun, Earth, and Moon**—which occurs twice each lunar cycle at the **New Moon** and **Full Moon** (producing spring tides and, allegedly, mysterious code failures). The risk level is calculated from the number of days to or from the nearest Full Moon or New Moon:
 
 | Risk Level | Window Around Full / New Moon | Dashboard Message | What It Means |
 | :--- | :--- | :--- | :--- |
-| **`LOW`** | More than **2.5 days** away | *"Scripts are behaving normally."* | You are safely between syzygies—your pipelines, cron jobs, and shell scripts are in calm waters. |
-| **`ELEVATED`** | Within **±2.5 days** (and > 1.0 day) | *"Approaching syzygy — double-check your quotes and exit codes."* | The Sun, Earth, and Moon are lining up for a Full or New Moon. Time to be extra careful with unquoted `$variables`, word splitting, and `set -euo pipefail`. |
-| **`HIGH`** | Within **±1.0 day** | *"Full/New Moon proximity! Watch your bash scripts closely."* | Peak syzygy! Full or New Moon is imminent or underway. In **Advanced** prompt mode (when `MOON_SHOW_ANOMALY=1`), a `⚠` badge appears and the PowerLevel9k prompt highlights in magenta. |
+| **`LOW`** | More than **2.5 days** away | *"Code should be behaving normally."* | You are safely between syzygies—your builds, deployments, and code are in calm waters. |
+| **`ELEVATED`** | Within **±2.5 days** (and > 1.0 day) | *"Approaching syzygy — double-check your quotes and exit codes."* | The Sun, Earth, and Moon are lining up for a Full or New Moon. Time to be extra careful with edge cases, quotes, and exit codes. |
+| **`HIGH`** | Within **±1.0 day** | *"Full/New Moon proximity! Watch your code closely."* | Peak syzygy! Full or New Moon is imminent or underway. In **Advanced** prompt mode (when `MOON_SHOW_ANOMALY=1`), a `⚠` badge appears and the PowerLevel9k prompt highlights in magenta. |
 
 ---
 

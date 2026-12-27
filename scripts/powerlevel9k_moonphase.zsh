@@ -105,7 +105,7 @@ zsh_moonphase() {
   # Escape literal '%' as '%%' for Zsh prompt expansion
   local escaped_out="${moon_out//%/%%}"
 
-  # Subtle color highlight when BASH Anomaly Risk warning (⚠) is active
+  # Subtle color highlight when Code Anomaly Risk warning (⚠) is active
   local color="grey"
   if [[ "$moon_out" == *"⚠"* ]]; then
     color="213"

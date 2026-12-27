@@ -12,7 +12,7 @@
 #   MOON_SHOW_AGE=1     -> Lunar age in days (e.g. 11.2d)
 #   MOON_SHOW_NEXT=1    -> Countdown to next Full or New Moon (e.g. 🌕3d)
 #   MOON_SHOW_SUPER=1   -> Supermoon / Micromoon indicator (⚡Super / ·Micro)
-#   MOON_SHOW_ANOMALY=1 -> Full/New Moon BASH anomaly warning badge (⚠)
+#   MOON_SHOW_ANOMALY=1 -> Full/New Moon Code anomaly warning badge (⚠)
 #
 # Output example: 🌔 78.4% ↑14:22 ↓03:48 11.2d 🌕3d
 # =============================================================================

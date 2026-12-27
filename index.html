@@ -901,9 +901,9 @@
       </div>
 
       <div class="card stat-card">
-        <h3>BASH Script Anomaly Risk</h3>
+        <h3>Code Anomaly Risk</h3>
         <div id="risk-badge" class="risk-badge risk-low">LOW</div>
-        <div class="stat-detail" id="risk-detail">Scripts are behaving normally.</div>
+        <div class="stat-detail" id="risk-detail">Code should be behaving normally.</div>
       </div>
     </section>
 
@@ -1243,10 +1243,10 @@
     var nearestSyzygy = Math.min(daysToNew, daysToFull, daysSinceNew, daysSinceFull);
 
     var anomalyRisk = "LOW";
-    var anomalyNote = "Scripts are behaving normally.";
+    var anomalyNote = "Code should be behaving normally.";
     if (nearestSyzygy <= 1.0) {
       anomalyRisk = "HIGH";
-      anomalyNote = "Full/New Moon proximity! Watch your bash scripts closely.";
+      anomalyNote = "Full/New Moon proximity! Watch your code closely.";
     } else if (nearestSyzygy <= 2.5) {
       anomalyRisk = "ELEVATED";
       anomalyNote = "Approaching syzygy — double-check your quotes and exit codes.";
