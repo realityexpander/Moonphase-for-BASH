@@ -32,6 +32,106 @@ Link to live app: https://realityexpander.github.io/Moonphase-for-BASH/
 
 ---
 
+## ⚙️ How It Works
+
+Moonphase-for-BASH uses GitHub Pages to distribute a self-contained
+JavaScript astronomical calculation engine. All astronomical calculations
+are performed locally on your computer.
+
+No external astronomical API, API key, subscription, or server-side
+processing is required.
+
+### Execution Flow
+
+```mermaid
+flowchart TD
+    A["Bash / Zsh Command"] --> B{"Valid cached engine?"}
+    B -->|No| C["Download index.html from GitHub Pages"]
+    C --> D["Extract JavaScript engine using sed"]
+    D --> E["Cache engine if using installed script"]
+    B -->|Yes| F["Load cached JavaScript engine"]
+    E --> G["Supply latitude, longitude, date and output level"]
+    F --> G
+    G --> H["Execute JavaScript locally"]
+    H --> I["Calculate astronomical results"]
+    I --> J["Return formatted output to terminal"]
+```
+
+### Step-by-Step Process
+
+1. **Download** — `curl` retrieves `index.html` from GitHub Pages.
+2. **Extract** — `sed` extracts the JavaScript calculation engine
+   between the `MOON_ENGINE_START` and `MOON_ENGINE_END` markers.
+3. **Cache** — The installed Bash scripts save the extracted engine
+   locally for subsequent use. The standalone `curl` one-liners skip
+   this step.
+4. **Configure** — Bash supplies the requested latitude, longitude,
+   date, and output level to `MoonEngine.runFromUrl()`.
+5. **Execute** — The JavaScript engine runs locally using the
+   appropriate JavaScript runtime.
+   - **macOS** — Built-in `osascript -l JavaScript` (JXA).
+   - **Linux** — Node.js fallback in the installed scripts.
+6. **Calculate** — The engine performs the astronomical calculations
+   using simplified Jean Meeus astronomical algorithms.
+7. **Return** — The formatted results are returned directly to the
+   terminal through standard output (`stdout`).
+
+### Standalone vs. Installed Scripts
+
+| Feature | Standalone `curl` | Installed Bash Scripts |
+|---|---|---|
+| Local calculations | ✅ | ✅ |
+| JavaScript downloaded | Every invocation | First run and periodic refresh |
+| Persistent engine cache | ❌ | ✅ |
+| Offline operation | ❌ | ✅ Once cached |
+| Default refresh interval | Every invocation | 24 hours |
+| External astronomical API | None | None |
+| API key required | No | No |
+
+### What Gets Cached?
+
+The JavaScript calculation engine is cached locally at:
+
+```bash
+~/.cache/moonphase_engine.js
+```
+
+**The calculation engine is cached, not the astronomical results.**
+
+Every invocation performs fresh calculations using the requested
+date, time, and geographic coordinates. This allows the terminal
+prompt to display up-to-date astronomical information without
+requiring a network request for every calculation.
+
+All astronomical calculations use simplified Jean Meeus (*Astronomical Algorithms*) lunar longitude, latitude, distance, illumination, and altitude-crossing equations—completely independent of any external API.
+
+### Location Privacy
+
+When using the standalone `curl` examples, latitude and longitude
+are included in the URL sent to GitHub Pages, even though the
+calculations are performed locally.
+
+When using the installed Bash script with `--lat` and `--lon`
+arguments, those coordinates are supplied locally after the
+engine download and are not included in the download request.
+
+### Why This Architecture?
+
+- No dependency on third-party astronomical API availability.
+- No astronomical API rate limits or usage fees.
+- No API keys or account registration.
+- Offline operation after the initial engine download.
+- Automatic calculation engine updates.
+- A shared calculation engine for both the web dashboard
+  and terminal applications.
+- No additional software installation required on macOS.
+
+GitHub Pages serves as a static distribution host for the
+JavaScript calculation engine. Your computer performs all
+of the astronomical calculations.
+
+---
+
 ## 🚀 Hosting on GitHub Pages
 
 1. **Fork or clone** this repository to your GitHub account.
@@ -205,4 +305,4 @@ In astronomy, **syzygy** is the straight-line alignment of the **Sun, Earth, and
   ```
 - **Why does Moonrise or Moonset show `--:--` on some days?**
   Because a lunar day is ~24 hours and 50 minutes, roughly once per lunar month the moon skips rising or setting within a single 24-hour calendar date. `--:--` indicates no rise or set event occurs on that local date.
-- **How it Works:** All astronomical calculations use simplified Jean Meeus (*Astronomical Algorithms*) lunar longitude, latitude, distance, illumination, and altitude-crossing equations—completely independent of any external API.
+
