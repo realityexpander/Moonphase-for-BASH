@@ -6,7 +6,7 @@
 
 A **zero-API, single-file `index.html` lunar phase calculator & dashboard** hosted on **GitHub Pages**, engineered to be both a rich human-readable web UI *and* effortlessly callable from **macOS BASH / Zsh / iTerm2 + PowerLevel9k** prompts—because strange things start happening in code around the Full and New Moon. 🤪
 
-<img width="856" height="824" alt="image" src="https://github.com/user-attachments/assets/db6493e8-3a45-4733-9023-a6fd5b0642b6" />
+<img width="656" alt="image" src="https://github.com/user-attachments/assets/db6493e8-3a45-4733-9023-a6fd5b0642b6" />
 
 Link to live app: https://realityexpander.github.io/Moonphase-for-BASH/
 
