@@ -966,7 +966,7 @@
     <footer>
       Pure Jean Meeus lunar astronomy · Runs in any browser, macOS <code>osascript -l JavaScript</code>, or Node.js ·
       <a href="https://github.com/realityexpander/Moonphase-for-BASH" target="_blank" rel="noopener">Moonphase for BASH</a>
-      <div style="margin-top: 6px;">©2026 Chris Athanas · <span style="font-family: var(--mono); opacity: 0.85;">v6-20.37-12.26.2026</span></div>
+      <div style="margin-top: 6px;">©2026 Chris Athanas · <span style="font-family: var(--mono); opacity: 0.85;">v7-08.02-12.27.2026</span></div>
     </footer>
   </div>
 
@@ -1995,16 +1995,35 @@ sedFilter +
         els.geoStatus.textContent = msg;
       }
 
-      // Passively monitor geolocation permission state (supported in Safari 16+ / iPadOS 16+)
+      function getGeoDeniedHint(prefix) {
+        var ua = navigator.userAgent || "";
+        var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        var isDesktopSafari = !isIOS && /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(ua);
+        var isFirefox = /Firefox/.test(ua);
+        var isAndroid = /Android/.test(ua);
+
+        if (isIOS) {
+          return prefix + " On iPad/iPhone Safari: tap the Page Menu in the address bar → Website Settings → Location → Allow, and check Settings → Privacy & Security → Location Services → Safari Websites (Precise Location is not required).";
+        }
+        if (isDesktopSafari) {
+          return prefix + " In macOS Safari: open Safari → Settings → Websites → Location and set this site to Allow (and ensure System Settings → Privacy & Security → Location Services → Safari is enabled).";
+        }
+        if (isFirefox) {
+          return prefix + " In Firefox: click the permissions/lock icon in the address bar → clear or Allow Location access, then try again.";
+        }
+        if (isAndroid) {
+          return prefix + " Tap the tune/lock icon in the address bar → Permissions → Location → Allow (approximate location is sufficient).";
+        }
+        return prefix + " Click the site settings/lock icon in your browser's address bar → Location → Allow, then click \"Use My Location\" again (or enter Latitude and Longitude manually).";
+      }
+
+      // Passively monitor geolocation permission state (supported in Chrome, Firefox, Edge, Safari 16+)
       try {
         if (navigator.permissions && navigator.permissions.query) {
           navigator.permissions.query({ name: "geolocation" }).then(function (perm) {
             function syncPermHint() {
               if (perm.state === "denied") {
-                setGeoStatus(
-                  "warn",
-                  "Location access is blocked in your browser. On iPad Safari: tap the Page Menu (aA / icon in the address bar) → Website Settings → Location → Allow. Precise Location is not required."
-                );
+                setGeoStatus("warn", getGeoDeniedHint("Location access is currently blocked."));
               } else if (perm.state === "granted" && els.geoStatus.classList.contains("warn")) {
                 setGeoStatus("", "");
               }
@@ -2040,7 +2059,7 @@ sedFilter +
             render();
           },
           function (err) {
-            // If first attempt timed out on iPad Safari, retry once allowing any cached coarse fix
+            // If first attempt timed out, retry once allowing any cached coarse fix
             if (err && err.code === 3 && !isRetry) {
               requestLocation(true);
               return;
@@ -2049,14 +2068,11 @@ sedFilter +
             els.btnGeo.textContent = "Use My Location";
             var code = err ? err.code : 0;
             if (code === 1) {
-              setGeoStatus(
-                "err",
-                "Location permission denied. On iPad Safari: tap the Page Menu in the address bar → Website Settings → Location → Allow, and verify Settings → Privacy & Security → Location Services → Safari Websites is set to Ask or While Using (Precise Location is not required)."
-              );
+              setGeoStatus("err", getGeoDeniedHint("Location permission denied."));
             } else if (code === 2) {
               setGeoStatus(
                 "warn",
-                "Location is temporarily unavailable on this device. Make sure Wi-Fi and Location Services are enabled, or enter Latitude and Longitude manually."
+                "Location is temporarily unavailable on this device. Make sure Wi-Fi and system Location Services are enabled, or enter Latitude and Longitude manually."
               );
             } else if (code === 3) {
               setGeoStatus(
