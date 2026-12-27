@@ -4,7 +4,7 @@
 [![Zero API](https://img.shields.io/badge/External%20APIs-Zero-34d399?style=flat-square)](#how-it-works)
 [![macOS Native](https://img.shields.io/badge/macOS-osascript%20JXA-a78bfa?style=flat-square&logo=apple)](#quick-start-curl-one-liners)
 
-A **zero-API, single-file `index.html` lunar phase calculator & dashboard** hosted on **GitHub Pages**, engineered to be both a rich human-readable web UI *and* effortlessly callable from **macOS BASH / Zsh / iTerm2 + PowerLevel9k** prompts—because strange things start happening in bash scripts around the Full and New Moon.
+A **zero-API, single-file `index.html` lunar phase calculator & dashboard** hosted on **GitHub Pages**, engineered to be both a rich human-readable web UI *and* effortlessly callable from **macOS BASH / Zsh / iTerm2 + PowerLevel9k** prompts—because strange things start happening in bash scripts around the Full and New Moon. 🤪
 
 > [!NOTE]
 > Built as a self-reliant replacement for the defunct FarmSense Moon Phase API (`api.farmsense.net`). No third-party APIs, no rate limits, no API keys, and works offline via local caching.
@@ -24,6 +24,7 @@ A **zero-API, single-file `index.html` lunar phase calculator & dashboard** host
   - Pure Jean Meeus lunar calculation engine lives inside `// === MOON_ENGINE_START ===` … `// === MOON_ENGINE_END ===` in `index.html` with zero browser-DOM dependencies.
   - Runs natively on macOS using built-in **JavaScript for Automation** (`osascript -l JavaScript`)—no Node.js, Python, or Homebrew dependencies required (with automatic `node` fallback on Linux).
   - Three ready-to-use prompt tiers: **Basic**, **Intermediate**, and **Advanced**.
+  - Dev Link: https://antigravity.google.com/remote/4ae7eb0e-5904-40ef-a3a4-0f4e4758ffd6?project=bfaef056-48eb-4a37-bdca-8e3c87a4adef
 
 ---
 
